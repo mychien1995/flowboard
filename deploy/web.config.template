@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Flowboard on IIS, using the Microsoft HttpPlatformHandler module.
+  The pack script replaces __NODE_PATH__ with the Node.js executable path.
+  Adjust startupTimeLimit / stdoutLogFile if needed.
+-->
+<configuration>
+  <system.webServer>
+    <handlers>
+      <add name="httpPlatformHandler"
+           path="*"
+           verb="*"
+           modules="httpPlatformHandler"
+           resourceType="Unspecified"
+           requireAccess="Script" />
+    </handlers>
+
+    <httpPlatform processPath="__NODE_PATH__"
+                  arguments="server\src\index.js"
+                  startupTimeLimit="60"
+                  startupRetryCount="10"
+                  stdoutLogEnabled="true"
+                  stdoutLogFile=".\logs\node">
+      <environmentVariables>
+        <environmentVariable name="NODE_ENV" value="production" />
+        <environmentVariable name="PORT" value="%HTTP_PLATFORM_PORT%" />
+      </environmentVariables>
+    </httpPlatform>
+
+    <!-- Flowboard allows uploads up to 25 MB; leave headroom for multipart.
+         requestFiltering lives under <security> in the IIS schema. -->
+    <security>
+      <requestFiltering>
+        <requestLimits maxAllowedContentLength="31457280" />
+      </requestFiltering>
+    </security>
+
+    <httpProtocol>
+      <customHeaders>
+        <add name="X-Content-Type-Options" value="nosniff" />
+      </customHeaders>
+    </httpProtocol>
+  </system.webServer>
+</configuration>
