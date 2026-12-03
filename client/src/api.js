@@ -76,6 +76,10 @@ export const api = {
   updateTask: (id, task) =>
     request(`/tasks/${id}`, { method: 'PUT', body: task }),
   deleteTask: (id) => request(`/tasks/${id}`, { method: 'DELETE' }),
+  deleteTasksByStatus: (status) =>
+    request(`/tasks?status=${encodeURIComponent(status)}`, {
+      method: 'DELETE',
+    }),
   reorderTasks: (status, ids) =>
     request('/tasks/reorder', { method: 'PUT', body: { status, ids } }),
   uploadAttachment: (file) => {

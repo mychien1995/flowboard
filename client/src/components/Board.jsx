@@ -41,6 +41,8 @@ export default function Board() {
   const [modal, setModal] = useState(null);
   const [pendingDelete, setPendingDelete] = useState(null);
   const [deleting, setDeleting] = useState(false);
+  const [pendingClear, setPendingClear] = useState(null);
+  const [clearing, setClearing] = useState(false);
   const [dragId, setDragId] = useState(null);
   const [dropTarget, setDropTarget] = useState(null);
   const [toasts, setToasts] = useState([]);
@@ -389,6 +391,34 @@ export default function Board() {
     }
   };
 
+  const clearColumn = pendingClear
+    ? COLUMNS.find((column) => column.id === pendingClear)
+    : null;
+  const clearCount = pendingClear ? (columnTotals[pendingClear] ?? 0) : 0;
+
+  const handleClearColumn = async () => {
+    if (!pendingClear) return;
+    setClearing(true);
+    try {
+      const result = await api.deleteTasksByStatus(pendingClear);
+      const removed = Number(result?.deleted ?? 0);
+      setTasks((previous) =>
+        previous.filter((item) => item.status !== pendingClear)
+      );
+      setColumnTotals((current) => ({ ...current, [pendingClear]: 0 }));
+      setPendingClear(null);
+      notify(
+        removed > 0
+          ? `${removed} task${removed === 1 ? '' : 's'} deleted`
+          : 'Column is already empty'
+      );
+    } catch (error) {
+      notify(error.message, 'error');
+    } finally {
+      setClearing(false);
+    }
+  };
+
   const isFiltering = query.trim().length > 0;
   const displayName = user.displayName || user.username;
 
@@ -523,6 +553,7 @@ export default function Board() {
                   onAdd={openNewTask}
                   onOpen={openTask}
                   onDelete={setPendingDelete}
+                  onClear={column.id === 'done' ? setPendingClear : undefined}
                   onDragStart={handleDragStart}
                   onDragEnd={handleDragEnd}
                   onDragOver={handleDragOver}
@@ -561,6 +592,17 @@ export default function Board() {
           busy={deleting}
           onConfirm={handleDelete}
           onCancel={() => setPendingDelete(null)}
+        />
+      )}
+
+      {pendingClear && (
+        <ConfirmDialog
+          title={`Delete all tasks in ${clearColumn?.label ?? 'this column'}?`}
+          message={`All ${clearCount} task${clearCount === 1 ? '' : 's'} in ${clearColumn?.label ?? 'this column'} will be permanently removed, including their images and recordings. This cannot be undone.`}
+          confirmLabel={`Delete ${clearCount} task${clearCount === 1 ? '' : 's'}`}
+          busy={clearing}
+          onConfirm={handleClearColumn}
+          onCancel={() => setPendingClear(null)}
         />
       )}
 

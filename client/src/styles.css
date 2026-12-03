@@ -506,8 +506,16 @@ button {
   font-weight: 700;
 }
 
-.column-head .icon-btn {
+.column-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
   margin-left: auto;
+}
+
+.column-head .icon-btn.danger:hover {
+  background: #fee2e2;
+  color: var(--danger);
 }
 
 .column-body {

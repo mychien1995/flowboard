@@ -346,6 +346,47 @@ router.put(
 );
 
 // ---------------------------------------------------------------------------
+// DELETE /api/tasks?status=done
+//
+// Empties a whole column ("Delete all" on the Done header). Attachment files
+// are unlinked first; the attachment rows go with the ON DELETE CASCADE.
+// ---------------------------------------------------------------------------
+router.delete(
+  '/',
+  asyncHandler(async (req, res) => {
+    const { status } = req.query;
+
+    if (!TASK_STATUSES.includes(status)) {
+      return res.status(400).json({ error: 'Invalid status.' });
+    }
+
+    const filesResult = await dbQuery(
+      `SELECT a.filename
+       FROM dbo.attachments a
+       INNER JOIN dbo.tasks t ON t.id = a.task_id
+       WHERE t.status = @status`,
+      { status }
+    );
+
+    const deletedResult = await dbQuery(
+      'DELETE FROM dbo.tasks WHERE status = @status',
+      { status }
+    );
+
+    const deleted = Number(deletedResult.rowsAffected?.[0] ?? 0);
+    for (const { filename } of filesResult.recordset) {
+      try {
+        fs.unlinkSync(path.join(UPLOADS_DIR, filename));
+      } catch {
+        /* file already gone */
+      }
+    }
+
+    res.json({ ok: true, deleted });
+  })
+);
+
+// ---------------------------------------------------------------------------
 // DELETE /api/tasks/:id
 // ---------------------------------------------------------------------------
 router.delete(

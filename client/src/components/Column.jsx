@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useRef } from 'react';
 import TaskCard from './TaskCard.jsx';
-import { PlusIcon } from './Icons.jsx';
+import { PlusIcon, TrashIcon } from './Icons.jsx';
 
 export default function Column({
   column,
@@ -15,6 +15,7 @@ export default function Column({
   onAdd,
   onOpen,
   onDelete,
+  onClear,
   onDragStart,
   onDragEnd,
   onDragOver,
@@ -55,15 +56,28 @@ export default function Column({
         <span className="status-dot" aria-hidden="true" />
         <h2>{column.label}</h2>
         <span className="count">{isFiltering ? tasks.length : total}</span>
-        <button
-          type="button"
-          className="icon-btn small"
-          title={`Add a task to ${column.label}`}
-          aria-label={`Add a task to ${column.label}`}
-          onClick={() => onAdd(column.id)}
-        >
-          <PlusIcon width={16} height={16} />
-        </button>
+        <div className="column-head-actions">
+          {onClear && total > 0 && (
+            <button
+              type="button"
+              className="icon-btn small danger"
+              title={`Delete all tasks in ${column.label}`}
+              aria-label={`Delete all tasks in ${column.label}`}
+              onClick={() => onClear(column.id)}
+            >
+              <TrashIcon width={15} height={15} />
+            </button>
+          )}
+          <button
+            type="button"
+            className="icon-btn small"
+            title={`Add a task to ${column.label}`}
+            aria-label={`Add a task to ${column.label}`}
+            onClick={() => onAdd(column.id)}
+          >
+            <PlusIcon width={16} height={16} />
+          </button>
+        </div>
       </header>
 
       <div

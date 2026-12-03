@@ -25,6 +25,7 @@ in the `Flowboard` SQL Server database.
 - **Settings dialog** to change the admin password, install the app, and see
   the active database
 - **Lazy-loaded columns**: 10 cards per scroll batch, capped at 50 per column
+- **Clear the Done column**: the Done header has a delete-all button with a confirmation step
 - **Background retention**: tasks older than 3 months are deleted automatically
   (configurable, runs hourly)
 - Live task search
@@ -312,6 +313,7 @@ All task and upload routes require `Authorization: Bearer <token>`.
 | POST | `/api/tasks` | Create a task |
 | PUT | `/api/tasks/:id` | Update a task (title, description, status, attachments) |
 | DELETE | `/api/tasks/:id` | Delete a task and its files |
+| DELETE | `/api/tasks?status=done` | Delete every task in a column (used by “delete all” in Done) |
 | PUT | `/api/tasks/reorder` | Persist drag & drop order `{ status, ids }` |
 | POST | `/api/uploads` | Multipart file upload (`file` field; images and audio) |
 
